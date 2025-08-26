@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --deep-blue: #0a2463;
+            --medium-blue: #1e40af;
+            --light-blue: #3b82f6;
+            --light-gray: #f3f4f6;
+            --medium-gray: #e5e7eb;
+            --dark-gray: #6b7280;
+            --white: #ffffff;
+            --green: #10b981;
+            --red: #ef4444;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-gray);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* Banner */
+        .banner {
+            background-color: var(--deep-blue);
+            color: var(--white);
+            padding: 1rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Main Menu */
+        .main-menu {
+            background-color: var(--medium-blue);
+            color: var(--white);
+            padding: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .menu-toggle {
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+        }
+        
+        /* Drawer Menu */
+        .drawer-menu {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100%;
+            background-color: var(--white);
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            transition: left 0.3s ease;
+            overflow-y: auto;
+        }
+        
+        .drawer-menu.open {
+            left: 0;
+        }
+        
+        .drawer-header {
+            background-color: var(--deep-blue);
+            color: var(--white);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .close-menu {
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+        }
+        
+        .menu-items {
+            padding: 1rem;
+        }
+        
+        .menu-item {
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .menu-item:hover {
+            background-color: var(--light-gray);
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        /* Search Bar */
+        .search-container {
+            padding: 1rem;
+            background-color: var(--white);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .search-bar {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--medium-gray);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        /* Inventory List */
+        .inventory-container {
+            padding: 1rem;
+        }
+        
+        .group {
+            background-color: var(--white);
+            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .group-header {
+            background-color: var(--medium-blue);
+            color: var(--white);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .group-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 70%;
+        }
+        
+        .group-actions {
+            position: relative;
+        }
+        
+        .group-menu-btn {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        
+        .group-dropdown {
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background-color: var(--white);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+            z-index: 10;
+            display: none;
+        }
+        
+        .group-dropdown.open {
+            display: block;
+        }
+        
+        .dropdown-item {
+            padding: 0.8rem 1rem;
+            white-space: nowrap;
+            cursor: pointer;
+            color: #333;
+        }
+        
+        .dropdown-item:hover {
+            background-color: var(--light-gray);
+        }
+        
+        .section {
+            margin: 1rem;
+            padding: 1rem;
+            border: 1px solid var(--medium-gray);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .section-name {
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 70%;
+        }
+        
+        .section-items {
+            font-size: 0.9rem;
+            color: var(--dark-gray);
+        }
+        
+        /* Popup */
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .popup-header {
+            background-color: var(--deep-blue);
+            color: var(--white);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        
+        .close-popup {
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+        }
+        
+        .popup-content {
+            padding: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--medium-gray);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--medium-gray);
+            border-radius: 4px;
+            font-size: 1rem;
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-primary {
+            background-color: var(--medium-blue);
+            color: var(--white);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--deep-blue);
+        }
+        
+        .btn-success {
+            background-color: var(--green);
+            color: var(--white);
+        }
+        
+        .btn-danger {
+            background-color: var(--red);
+            color: var(--white);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            justify-content: flex-end;
+        }
+        
+        /* Item Table */
+        .item-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        
+        .item-table th, .item-table td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid var(--medium-gray);
+        }
+        
+        .item-table th {
+            background-color: var(--light-gray);
+            font-weight: 600;
+        }
+        
+        .action-btn {
+            padding: 0.4rem 0.8rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        
+        .add-btn {
+            background-color: var(--green);
+            color: var(--white);
+        }
+        
+        .sold-btn {
+            background-color: var(--red);
+            color: var(--white);
+        }
+        
+        /* Section Actions */
+        .section-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .drawer-menu {
+                width: 80%;
+                left: -80%;
+            }
+            
+            .item-table {
+                font-size: 0.8rem;
+            }
+            
+            .action-btn {
+                padding: 0.3rem 0.6rem;
+                font-size: 0.8rem;
+            }
+            
+            .group-name, .section-name {
+                max-width: 60%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Overlay for drawer menu -->
+    <div class="overlay" id="overlay"></div>
+    
+    <!-- Banner -->
+    <div class="banner">
+        <h1>Stock Management System</h1>
+    </div>
+    
+    <!-- Main Menu -->
+    <div class="main-menu">
+        <button class="menu-toggle" id="menuToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="current-page"></div> <!-- Empty div for spacing -->
+        <div></div> <!-- Empty div for spacing -->
+    </div>
+    
+    <!-- Drawer Menu -->
+    <div class="drawer-menu" id="drawerMenu">
+        <div class="drawer-header">
+            <h2>Menu</h2>
+            <button class="close-menu" id="closeMenu">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="menu-items">
+            <div class="menu-item" data-action="addStock">Add Stock</div>
+            <div class="menu-item" data-action="importData">Import Data</div>
+            <div class="menu-item" data-action="copyData">Copy Data</div>
+            <div class="menu-item" data-action="undo">Undo</div>
+            <div class="menu-item" data-action="help">Help</div>
+        </div>
+    </div>
+    
+    <!-- Search Bar -->
+    <div class="search-container">
+        <input type="text" class="search-bar" id="searchBar" placeholder="Search anything in the stock management system...">
+    </div>
+    
+    <!-- Inventory List -->
+    <div class="inventory-container" id="inventoryContainer">
+        <!-- Groups will be loaded here -->
+    </div>
+    
+    <!-- Popup for Section View -->
+    <div class="popup" id="sectionPopup">
+        <div class="popup-header">
+            <h2 id="popupTitle">Section Details</h2>
+            <button class="close-popup" id="closeSectionPopup">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="popup-content">
+            <div id="sectionContent">
+                <!-- Section content will be loaded here -->
+            </div>
+            <div class="section-actions">
+                <button class="btn btn-primary" id="addItemBtn">Add New Item</button>
+                <button class="btn btn-primary" id="removeItemBtn">Remove Item</button>
+                <button class="btn btn-danger" id="deleteSectionBtn">Delete Section</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Popup for Add Item -->
+    <div class="popup" id="addItemPopup">
+        <div class="popup-header">
+            <h2>Add New Item</h2>
+            <button class="close-popup" id="closeAddItemPopup">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="popup-content">
+            <div class="form-group">
+                <label class="form-label" for="itemId">ID</label>
+                <input type="text" class="form-input" id="itemId" placeholder="Enter item ID">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="itemName">Name</label>
+                <input type="text" class="form-input" id="itemName" placeholder="Enter item name">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="itemQuantity">Quantity</label>
+                <input type="number" class="form-input" id="itemQuantity" placeholder="Enter quantity" value="1">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="itemPrice">Price (Optional)</label>
+                <input type="number" class="form-input" id="itemPrice" placeholder="Enter price">
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" id="saveItemBtn">Save Item</button>
+                <button class="btn" id="cancelAddItemBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Popup for Add Stock -->
+    <div class="popup" id="addStockPopup">
+        <div class="popup-header">
+            <h2>Add Stock</h2>
+            <button class="close-popup" id="closeAddStockPopup">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="popup-content">
+            <div class="form-group">
+                <label class="form-label" for="sectionName">Section Name</label>
+                <input type="text" class="form-input" id="sectionName" placeholder="Enter section name">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="groupSelect">Group</label>
+                <select class="form-input" id="groupSelect">
+                    <option value="">-- Select Group --</option>
+                    <option value="new">Create New Group</option>
+                    <!-- Existing groups will be added here -->
+                </select>
+            </div>
+            <div class="form-group" id="newGroupField" style="display: none;">
+                <label class="form-label" for="newGroupName">New Group Name</label>
+                <input type="text" class="form-input" id="newGroupName" placeholder="Enter new group name">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="stockData">Stock Data</label>
+                <textarea class="form-textarea" id="stockData" placeholder="Enter stock data in format: id-name-quantity or id-name-quantity-price (one item per line)"></textarea>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" id="saveSectionBtn">Save Section</button>
+                <button class="btn" id="cancelAddStockBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Import Data Popup -->
+    <div class="popup" id="importDataPopup">
+        <div class="popup-header">
+            <h2>Import Data</h2>
+            <button class="close-popup" id="closeImportDataPopup">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="popup-content">
+            <div class="form-group">
+                <label class="form-label" for="importData">Paste Data to Import</label>
+                <textarea class="form-textarea" id="importData" placeholder="Paste your stock data here"></textarea>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" id="importDataBtn">Import Data</button>
+                <button class="btn" id="cancelImportDataBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Help Popup -->
+    <div class="popup" id="helpPopup">
+        <div class="popup-header">
+            <h2>Help</h2>
+            <button class="close-popup" id="closeHelpPopup">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="popup-content">
+            <h3>How to Use the Stock Management System</h3>
+            <p>This system allows you to manage your inventory directly in your browser. All data is stored locally on your device.</p>
+            
+            <h4>Adding Stock</h4>
+            <p>Use the "Add Stock" option from the menu to create new sections and add items.</p>
+            
+            <h4>Importing/Exporting Data</h4>
+            <p>You can import and export your data in plain text format using the "Import Data" and "Copy Data" options.</p>
+            
+            <h4>Managing Items</h4>
+            <p>Click on any section to view its items. You can add, remove, or modify items from there.</p>
+            
+            <h4>Need Additional Help?</h4>
+            <p>Contact us at: <a href="mailto:sum8debnath@gmail.com">sum8debnath@gmail.com</a></p>
+            
+            <div class="btn-group">
+                <button class="btn" id="closeHelpBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data structure
+        let inventoryData = {
+            groups: []
+        };
+        
+        // State management
+        let currentSection = null;
+        let currentGroup = null;
+        
+        // DOM Elements
+        const menuToggle = document.getElementById('menuToggle');
+        const closeMenu = document.getElementById('closeMenu');
+        const drawerMenu = document.getElementById('drawerMenu');
+        const overlay = document.getElementById('overlay');
+        const inventoryContainer = document.getElementById('inventoryContainer');
+        const searchBar = document.getElementById('searchBar');
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            renderInventory();
+            setupEventListeners();
+        });
+        
+        // Load data from localStorage
+        function loadData() {
+            const savedData = localStorage.getItem('inventoryData');
+            if (savedData) {
+                inventoryData = JSON.parse(savedData);
+            } else {
+                // Sample data for demonstration
+                inventoryData = {
+                    groups: [
+                        {
+                            name: "Electronics",
+                            sections: [
+                                {
+                                    name: "Smartphones",
+                                    items: [
+                                        { id: "SP001", name: "iPhone 13", quantity: 10, price: 999 },
+                                        { id: "SP002", name: "Samsung Galaxy S21", quantity: 15, price: 899 },
+                                        { id: "SP003", name: "Google Pixel 6", quantity: 8 }
+                                    ]
+                                },
+                                {
+                                    name: "Laptops",
+                                    items: [
+                                        { id: "LP001", name: "MacBook Pro", quantity: 5, price: 1299 },
+                                        { id: "LP002", name: "Dell XPS 13", quantity: 7, price: 999 }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Clothing",
+                            sections: [
+                                {
+                                    name: "T-Shirts",
+                                    items: [
+                                        { id: "TS001", name: "Cotton T-Shirt", quantity: 50 },
+                                        { id: "TS002", name: "Polo Shirt", quantity: 30, price: 25 }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                };
+                saveData();
+            }
+        }
+        
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('inventoryData', JSON.stringify(inventoryData));
+        }
+        
+        // Render inventory list
+        function renderInventory() {
+            inventoryContainer.innerHTML = '';
+            
+            if (inventoryData.groups.length === 0) {
+                inventoryContainer.innerHTML = '<div class="no-data">No inventory data found. Add some stock to get started.</div>';
+                return;
+            }
+            
+            inventoryData.groups.forEach((group, groupIndex) => {
+                const groupElement = document.createElement('div');
+                groupElement.className = 'group';
+                
+                const groupHeader = document.createElement('div');
+                groupHeader.className = 'group-header';
+                
+                const groupName = document.createElement('div');
+                groupName.className = 'group-name';
+                groupName.textContent = group.name;
+                
+                const groupActions = document.createElement('div');
+                groupActions.className = 'group-actions';
+                
+                const groupMenuBtn = document.createElement('button');
+                groupMenuBtn.className = 'group-menu-btn';
+                groupMenuBtn.innerHTML = '<i class="fas fa-ellipsis-v"></i>';
+                groupMenuBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleGroupDropdown(groupIndex);
+                });
+                
+                const groupDropdown = document.createElement('div');
+                groupDropdown.className = 'group-dropdown';
+                groupDropdown.id = `groupDropdown-${groupIndex}`;
+                
+                const renameOption = document.createElement('div');
+                renameOption.className = 'dropdown-item';
+                renameOption.textContent = 'Rename Group';
+                renameOption.addEventListener('click', () => renameGroup(groupIndex));
+                
+                const copyOption = document.createElement('div');
+                copyOption.className = 'dropdown-item';
+                copyOption.textContent = 'Copy Group Data';
+                copyOption.addEventListener('click', () => copyGroupData(groupIndex));
+                
+                const deleteOption = document.createElement('div');
+                deleteOption.className = 'dropdown-item';
+                deleteOption.textContent = 'Delete Group';
+                deleteOption.addEventListener('click', () => deleteGroup(groupIndex));
+                
+                groupDropdown.appendChild(renameOption);
+                groupDropdown.appendChild(copyOption);
+                groupDropdown.appendChild(deleteOption);
+                
+                groupActions.appendChild(groupMenuBtn);
+                groupActions.appendChild(groupDropdown);
+                
+                groupHeader.appendChild(groupName);
+                groupHeader.appendChild(groupActions);
+                
+                groupElement.appendChild(groupHeader);
+                
+                group.sections.forEach((section, sectionIndex) => {
+                    const sectionElement = document.createElement('div');
+                    sectionElement.className = 'section';
+                    sectionElement.addEventListener('click', () => openSectionPopup(groupIndex, sectionIndex));
+                    
+                    const sectionHeader = document.createElement('div');
+                    sectionHeader.className = 'section-header';
+                    
+                    const sectionName = document.createElement('div');
+                    sectionName.className = 'section-name';
+                    sectionName.textContent = section.name;
+                    
+                    const sectionItems = document.createElement('div');
+                    sectionItems.className = 'section-items';
+                    sectionItems.textContent = `${section.items.length} items`;
+                    
+                    sectionHeader.appendChild(sectionName);
+                    sectionHeader.appendChild(sectionItems);
+                    
+                    sectionElement.appendChild(sectionHeader);
+                    
+                    groupElement.appendChild(sectionElement);
+                });
+                
+                inventoryContainer.appendChild(groupElement);
+            });
+        }
+        
+        // Toggle group dropdown
+        function toggleGroupDropdown(groupIndex) {
+            const dropdown = document.getElementById(`groupDropdown-${groupIndex}`);
+            const isOpen = dropdown.classList.contains('open');
+            
+            // Close all dropdowns
+            document.querySelectorAll('.group-dropdown').forEach(dd => {
+                dd.classList.remove('open');
+            });
+            
+            // Open this dropdown if it wasn't open
+            if (!isOpen) {
+                dropdown.classList.add('open');
+            }
+        }
+        
+        // Open section popup
+        function openSectionPopup(groupIndex, sectionIndex) {
+            currentGroup = groupIndex;
+            currentSection = sectionIndex;
+            
+            const section = inventoryData.groups[groupIndex].sections[sectionIndex];
+            const popupTitle = document.getElementById('popupTitle');
+            const sectionContent = document.getElementById('sectionContent');
+            
+            popupTitle.textContent = section.name;
+            sectionContent.innerHTML = '';
+            
+            // Create table
+            const table = document.createElement('table');
+            table.className = 'item-table';
+            
+            // Check if any item has price
+            const hasPrice = section.items.some(item => item.price !== undefined);
+            
+            // Create table header
+            const thead = document.createElement('thead');
+            const headerRow = document.createElement('tr');
+            
+            const headers = ['ID', 'Name', 'Quantity'];
+            if (hasPrice) headers.push('Price');
+            headers.push('Actions');
+            
+            headers.forEach(headerText => {
+                const th = document.createElement('th');
+                th.textContent = headerText;
+                headerRow.appendChild(th);
+            });
+            
+            thead.appendChild(headerRow);
+            table.appendChild(thead);
+            
+            // Create table body
+            const tbody = document.createElement('tbody');
+            
+            section.items.forEach((item, itemIndex) => {
+                const row = document.createElement('tr');
+                
+                // ID
+                const idCell = document.createElement('td');
+                idCell.textContent = item.id;
+                row.appendChild(idCell);
+                
+                // Name
+                const nameCell = document.createElement('td');
+                nameCell.textContent = item.name;
+                row.appendChild(nameCell);
+                
+                // Quantity
+                const quantityCell = document.createElement('td');
+                quantityCell.textContent = item.quantity;
+                row.appendChild(quantityCell);
+                
+                // Price (if exists)
+                if (hasPrice) {
+                    const priceCell = document.createElement('td');
+                    priceCell.textContent = item.price !== undefined ? `$${item.price}` : '-';
+                    row.appendChild(priceCell);
+                }
+                
+                // Actions
+                const actionsCell = document.createElement('td');
+                
+                const addBtn = document.createElement('button');
+                addBtn.className = 'action-btn add-btn';
+                addBtn.innerHTML = '<i class="fas fa-plus"></i>';
+                addBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    updateQuantity(groupIndex, sectionIndex, itemIndex, 1);
+                });
+                
+                const soldBtn = document.createElement('button');
+                soldBtn.className = 'action-btn sold-btn';
+                soldBtn.innerHTML = '<i class="fas fa-minus"></i>';
+                soldBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    updateQuantity(groupIndex, sectionIndex, itemIndex, -1);
+                });
+                
+                actionsCell.appendChild(addBtn);
+                actionsCell.appendChild(soldBtn);
+                row.appendChild(actionsCell);
+                
+                tbody.appendChild(row);
+            });
+            
+            table.appendChild(tbody);
+            sectionContent.appendChild(table);
+            
+            // Show popup
+            document.getElementById('sectionPopup').style.display = 'block';
+        }
+        
+        // Update item quantity
+        function updateQuantity(groupIndex, sectionIndex, itemIndex, change) {
+            const item = inventoryData.groups[groupIndex].sections[sectionIndex].items[itemIndex];
+            item.quantity += change;
+            
+            if (item.quantity < 0) item.quantity = 0;
+            
+            saveData();
+            openSectionPopup(groupIndex, sectionIndex); // Refresh the popup
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Menu toggle
+            menuToggle.addEventListener('click', () => {
+                drawerMenu.classList.add('open');
+                overlay.style.display = 'block';
+            });
+            
+            // Close menu
+            closeMenu.addEventListener('click', closeDrawerMenu);
+            overlay.addEventListener('click', closeDrawerMenu);
+            
+            // Menu items
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const action = item.getAttribute('data-action');
+                    handleMenuAction(action);
+                    closeDrawerMenu();
+                });
+            });
+            
+            // Close popups
+            document.getElementById('closeSectionPopup').addEventListener('click', () => {
+                document.getElementById('sectionPopup').style.display = 'none';
+            });
+            
+            // Add item button
+            document.getElementById('addItemBtn').addEventListener('click', () => {
+                document.getElementById('addItemPopup').style.display = 'block';
+            });
+            
+            // Save item button
+            document.getElementById('saveItemBtn').addEventListener('click', addNewItem);
+            
+            // Cancel add item
+            document.getElementById('cancelAddItemBtn').addEventListener('click', () => {
+                document.getElementById('addItemPopup').style.display = 'none';
+            });
+            
+            // Close add item popup
+            document.getElementById('closeAddItemPopup').addEventListener('click', () => {
+                document.getElementById('addItemPopup').style.display = 'none';
+            });
+            
+            // Remove item button - using JavaScript prompt
+            document.getElementById('removeItemBtn').addEventListener('click', removeItemWithPrompt);
+            
+            // Delete section button - using JavaScript prompt
+            document.getElementById('deleteSectionBtn').addEventListener('click', deleteSectionWithPrompt);
+            
+            // Group select change
+            document.getElementById('groupSelect').addEventListener('change', function() {
+                document.getElementById('newGroupField').style.display = this.value === 'new' ? 'block' : 'none';
+            });
+            
+            // Save section button
+            document.getElementById('saveSectionBtn').addEventListener('click', addNewSection);
+            
+            // Close add stock popup
+            document.getElementById('closeAddStockPopup').addEventListener('click', () => {
+                document.getElementById('addStockPopup').style.display = 'none';
+            });
+            
+            // Cancel add stock
+            document.getElementById('cancelAddStockBtn').addEventListener('click', () => {
+                document.getElementById('addStockPopup').style.display = 'none';
+            });
+            
+            // Import data button
+            document.getElementById('importDataBtn').addEventListener('click', importData);
+            
+            // Close import data popup
+            document.getElementById('closeImportDataPopup').addEventListener('click', () => {
+                document.getElementById('importDataPopup').style.display = 'none';
+            });
+            
+            // Cancel import data
+            document.getElementById('cancelImportDataBtn').addEventListener('click', () => {
+                document.getElementById('importDataPopup').style.display = 'none';
+            });
+            
+            // Close help popup
+            document.getElementById('closeHelpPopup').addEventListener('click', () => {
+                document.getElementById('helpPopup').style.display = 'none';
+            });
+            
+            // Close help button
+            document.getElementById('closeHelpBtn').addEventListener('click', () => {
+                document.getElementById('helpPopup').style.display = 'none';
+            });
+            
+            // Search functionality
+            searchBar.addEventListener('input', function() {
+                // Implement search functionality here
+                console.log('Search for:', this.value);
+            });
+        }
+        
+        // Remove item using JavaScript prompt
+        function removeItemWithPrompt() {
+            const itemId = prompt("Enter the ID of the item you want to remove:");
+            
+            if (itemId === null) return; // User cancelled
+            
+            const section = inventoryData.groups[currentGroup].sections[currentSection];
+            const itemIndex = section.items.findIndex(item => item.id === itemId);
+            
+            if (itemIndex === -1) {
+                alert("Item not found with ID: " + itemId);
+                return;
+            }
+            
+            if (confirm(`Are you sure you want to remove item: ${section.items[itemIndex].name} (ID: ${itemId})?`)) {
+                section.items.splice(itemIndex, 1);
+                saveData();
+                openSectionPopup(currentGroup, currentSection); // Refresh the popup
+                alert("Item removed successfully!");
+            }
+        }
+        
+        // Delete section using JavaScript prompt
+        function deleteSectionWithPrompt() {
+            const section = inventoryData.groups[currentGroup].sections[currentSection];
+            
+            if (confirm(`Are you sure you want to delete the entire section: ${section.name}? This action cannot be undone.`)) {
+                inventoryData.groups[currentGroup].sections.splice(currentSection, 1);
+                saveData();
+                renderInventory();
+                document.getElementById('sectionPopup').style.display = 'none';
+                alert("Section deleted successfully!");
+            }
+        }
+        
+        // Close drawer menu
+        function closeDrawerMenu() {
+            drawerMenu.classList.remove('open');
+            overlay.style.display = 'none';
+        }
+        
+        // Handle menu actions
+        function handleMenuAction(action) {
+            switch (action) {
+                case 'addStock':
+                    showAddStockPopup();
+                    break;
+                case 'importData':
+                    showImportDataPopup();
+                    break;
+                case 'copyData':
+                    copyDataToClipboard();
+                    break;
+                case 'undo':
+                    undoLastAction();
+                    break;
+                case 'help':
+                    showHelpPopup();
+                    break;
+            }
+        }
+        
+        // Show add stock popup
+        function showAddStockPopup() {
+            // Populate group select
+            const groupSelect = document.getElementById('groupSelect');
+            groupSelect.innerHTML = '<option value="">-- Select Group --</option><option value="new">Create New Group</option>';
+            
+            inventoryData.groups.forEach((group, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = group.name;
+                groupSelect.appendChild(option);
+            });
+            
+            // Reset form
+            document.getElementById('sectionName').value = '';
+            document.getElementById('newGroupName').value = '';
+            document.getElementById('stockData').value = '';
+            document.getElementById('newGroupField').style.display = 'none';
+            
+            // Show popup
+            document.getElementById('addStockPopup').style.display = 'block';
+        }
+        
+        // Add new section
+        function addNewSection() {
+            const sectionName = document.getElementById('sectionName').value.trim();
+            const groupSelect = document.getElementById('groupSelect');
+            const newGroupName = document.getElementById('newGroupName').value.trim();
+            const stockData = document.getElementById('stockData').value.trim();
+            
+            if (!sectionName) {
+                alert('Please enter a section name');
+                return;
+            }
+            
+            let groupIndex;
+            
+            if (groupSelect.value === 'new') {
+                if (!newGroupName) {
+                    alert('Please enter a new group name');
+                    return;
+                }
+                
+                // Create new group
+                inventoryData.groups.push({
+                    name: newGroupName,
+                    sections: []
+                });
+                
+                groupIndex = inventoryData.groups.length - 1;
+            } else {
+                groupIndex = parseInt(groupSelect.value);
+            }
+            
+            // Parse stock data
+            const items = [];
+            if (stockData) {
+                const lines = stockData.split('\n');
+                lines.forEach(line => {
+                    const parts = line.split('-');
+                    if (parts.length >= 3) {
+                        const item = {
+                            id: parts[0].trim(),
+                            name: parts[1].trim(),
+                            quantity: parseInt(parts[2].trim()) || 0
+                        };
+                        
+                        if (parts.length >= 4) {
+                            item.price = parseFloat(parts[3].trim());
+                        }
+                        
+                        items.push(item);
+                    }
+                });
+            }
+            
+            // Add new section
+            inventoryData.groups[groupIndex].sections.push({
+                name: sectionName,
+                items: items
+            });
+            
+            saveData();
+            renderInventory();
+            document.getElementById('addStockPopup').style.display = 'none';
+        }
+        
+        // Add new item
+        function addNewItem() {
+            const id = document.getElementById('itemId').value.trim();
+            const name = document.getElementById('itemName').value.trim();
+            const quantity = parseInt(document.getElementById('itemQuantity').value) || 0;
+            const price = document.getElementById('itemPrice').value.trim();
+            
+            if (!id || !name) {
+                alert('Please enter ID and name for the item');
+                return;
+            }
+            
+            const newItem = {
+                id: id,
+                name: name,
+                quantity: quantity
+            };
+            
+            if (price) {
+                newItem.price = parseFloat(price);
+            }
+            
+            inventoryData.groups[currentGroup].sections[currentSection].items.push(newItem);
+            
+            saveData();
+            openSectionPopup(currentGroup, currentSection); // Refresh the popup
+            document.getElementById('addItemPopup').style.display = 'none';
+            
+            // Reset form
+            document.getElementById('itemId').value = '';
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemQuantity').value = '1';
+            document.getElementById('itemPrice').value = '';
+        }
+        
+        // Show import data popup
+        function showImportDataPopup() {
+            document.getElementById('importData').value = '';
+            document.getElementById('importDataPopup').style.display = 'block';
+        }
+        
+        // Import data
+        function importData() {
+            const importData = document.getElementById('importData').value.trim();
+            
+            if (!importData) {
+                alert('Please paste data to import');
+                return;
+            }
+            
+            // This is a simplified implementation
+            // In a real application, you would parse the data and merge it with existing data
+            try {
+                const parsedData = JSON.parse(importData);
+                inventoryData = parsedData;
+                saveData();
+                renderInventory();
+                document.getElementById('importDataPopup').style.display = 'none';
+                alert('Data imported successfully!');
+            } catch (e) {
+                alert('Invalid data format. Please check your data and try again.');
+            }
+        }
+        
+        // Copy data to clipboard directly
+        function copyDataToClipboard() {
+            const dataToCopy = JSON.stringify(inventoryData, null, 2);
+            
+            navigator.clipboard.writeText(dataToCopy)
+                .then(() => {
+                    // No notification as requested
+                })
+                .catch(err => {
+                    console.error('Error copying data: ', err);
+                    alert('Failed to copy data. Please try again.');
+                });
+        }
+        
+        // Undo last action
+        function undoLastAction() {
+            // This would require maintaining a history of actions
+            alert('Undo functionality would be implemented here');
+        }
+        
+        // Show help popup
+        function showHelpPopup() {
+            document.getElementById('helpPopup').style.display = 'block';
+        }
+        
+        // Rename group
+        function renameGroup(groupIndex) {
+            const newName = prompt('Enter new group name:', inventoryData.groups[groupIndex].name);
+            if (newName !== null && newName.trim() !== '') {
+                inventoryData.groups[groupIndex].name = newName.trim();
+                saveData();
+                renderInventory();
+            }
+        }
+        
+        // Copy group data
+        function copyGroupData(groupIndex) {
+            const groupData = JSON.stringify(inventoryData.groups[groupIndex], null, 2);
+            navigator.clipboard.writeText(groupData)
+                .then(() => {
+                    // No notification as requested
+                })
+                .catch(err => {
+                    console.error('Error copying text: ', err);
+                    alert('Failed to copy group data. Please try again.');
+                });
+        }
+        
+        // Delete group
+        function deleteGroup(groupIndex) {
+            if (confirm('Are you sure you want to delete this group?')) {
+                inventoryData.groups.splice(groupIndex, 1);
+                saveData();
+                renderInventory();
+            }
+        }
+    </script>
+</body>
+</html>
